@@ -565,9 +565,9 @@ const SUBJECTS={
 let SUBJ,UNITS,MCQ,BLANKS,ESSAYS,TERMS,ALL,KEY,TYPES=[],FULL=[];
 let EXAM="mid";try{EXAM=localStorage.getItem("jaeheonlingo.exam")||"mid"}catch(e){}
 function subjData(k){const b=SUBJECTS[k];return EXAM==="final"&&b.final?Object.assign({},b,b.final):b}
-function setExam(m){EXAM=m;try{localStorage.setItem("jaeheonlingo.exam",m)}catch(e){}setSubject(SUBJ)}
+function setExam(m){EXAM=m;try{localStorage.setItem("jaeheonlingo.exam",m)}catch(e){}applyTheme();setSubject(SUBJ)}
 let THEME=null;try{THEME=localStorage.getItem("jaeheonlingo.theme")}catch(e){}
-function isDark(){return THEME?THEME==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function isDark(){return EXAM==="final"}
 function applyTheme(){document.documentElement.dataset.theme=isDark()?"dark":"light";const m=document.querySelector('meta[name="theme-color"]');}
 applyTheme();
 function setSubject(k){if(!SUBJECTS[k])k="policy";SUBJ=k;const d=subjData(k);UNITS=d.units;MCQ=d.mcq;BLANKS=d.blanks;ESSAYS=d.essays;TERMS=d.terms;TYPES=d.types||[];FULL=d.full||[];KEY=d.key;ALL=[...MCQ.map(x=>x.id),...BLANKS.map(x=>x.id),...ESSAYS.map(x=>x.id),...TYPES.map(x=>x.id),...FULL.map(x=>x.id)];try{localStorage.setItem("jaeheonlingo.subject",k)}catch(e){}S=load()}
@@ -600,8 +600,8 @@ let tab="learn";
 const TABS=[["learn","학습"],["wrong","오답노트"],["words","단어장"],["me","기록"]];
 const tabLabel=(k,l)=>k==="words"&&SUBJECTS[SUBJ]&&SUBJECTS[SUBJ].typing?"답안 노트":l;
 function renderTabs(){$("#tabs").innerHTML=TABS.map(([k,l])=>`<button aria-current="${k===tab}" data-t="${k}">${tabLabel(k,l)}</button>`).join("");$("#tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
-function header(){const d=SUBJECTS[SUBJ];return`<div class="top"><div class="logo">재헌링고</div><button class="subj" id="subj" aria-label="과목 변경, 현재 ${d.name}"><span class="flag" style="background:${d.color}">${d.mark}</span>${d.short} ▾</button><div class="stat fire" title="연속 학습일">🔥 ${S.streak}</div><div class="stat xp" title="경험치">◆ ${S.xp}</div></div><div class="toggles"><div class="tg ${d.final?"":"off"}"><span class="${EXAM==="final"&&d.final?"":"on"}">중간</span><button class="sw" id="exsw" role="switch" aria-checked="${EXAM==="final"&&!!d.final}" aria-label="기말 모드" ${d.final?"":"disabled"}></button><span class="${EXAM==="final"&&d.final?"on":""}">기말</span>${d.final?"":'<span class="small">기말 자료 없음</span>'}</div><div class="tg"><span>${isDark()?"다크":"라이트"}</span><button class="sw" id="thsw" role="switch" aria-checked="${isDark()}" aria-label="다크 모드"></button></div></div>`}
-function render(){renderTabs();const a=$("#app");setTimeout(()=>{const b=$("#subj");if(b)b.onclick=pickSubject;const ex=$("#exsw");if(ex)ex.onclick=()=>{setExam(EXAM==="final"?"mid":"final");tab="learn";render();toast(EXAM==="final"?"기말 모드예요":"중간 모드예요")};const th=$("#thsw");if(th)th.onclick=()=>{THEME=isDark()?"light":"dark";try{localStorage.setItem("jaeheonlingo.theme",THEME)}catch(e){}applyTheme();render()}});
+function header(){const d=SUBJECTS[SUBJ];return`<div class="top"><div class="logo">재헌링고</div><button class="subj" id="subj" aria-label="과목 변경, 현재 ${d.name}"><span class="flag" style="background:${d.color}">${d.mark}</span>${d.short} ▾</button><div class="stat fire" title="연속 학습일">🔥 ${S.streak}</div><div class="stat xp" title="경험치">◆ ${S.xp}</div></div><div class="toggles"><div class="tg"><span class="${EXAM==="final"?"":"on"}">중간 ☀︎</span><button class="sw" id="exsw" role="switch" aria-checked="${EXAM==="final"}" aria-label="기말 모드 (다크)"></button><span class="${EXAM==="final"?"on":""}">기말 ☾</span></div>${EXAM==="final"&&!d.final?'<span class="small">이 과목은 기말 자료가 아직 없어서 중간 범위가 나와요</span>':""}</div>`}
+function render(){renderTabs();const a=$("#app");setTimeout(()=>{const b=$("#subj");if(b)b.onclick=pickSubject;const ex=$("#exsw");if(ex)ex.onclick=()=>{setExam(EXAM==="final"?"mid":"final");tab="learn";render();toast(EXAM==="final"?"기말 모드 · 다크":"중간 모드 · 라이트")}});
  const w=wrongIds().length;
  if(tab==="learn"){const p=pct(ALL);
   const TY=SUBJECTS[SUBJ].typing;
