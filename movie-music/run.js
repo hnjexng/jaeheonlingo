@@ -98,7 +98,7 @@ function over(){
   G.state='over';stop();FX.end();const r=onEnd(G),b=best();
   sheet(`<img src="doll.webp" alt="" width="360" height="770"><p class="lab">${r?'최고 기록 갱신':'최고 기록 '+b+'점'}</p><h2 class="big" data-n="${G.score}">${G.score}</h2><p>${G.right}문제 맞힘, 최고 ${G.max}연속, ${LV[G.lv][0]}까지 갔어.</p>
   ${G.miss.length?`<ul>${[...new Map(G.miss.map(q=>[q.id,q])).values()].map(q=>`<li>${esc(q.q)}<b>${esc(q.a)}</b></li>`).join('')}</ul>`:''}
-  <button type="button" class="btn yel" data-a="again">한 번 더</button><button type="button" class="btn" data-a="quit">나가기</button>`,r);
+  <button type="button" class="btn wht" data-a="again">한 번 더</button><button type="button" class="btn" data-a="quit">나가기</button>`,r);
 }
 function sheet(h,party){
   const s=$('.gsheet',el);s.innerHTML=`<div>${h}</div>`;s.hidden=false;
@@ -109,7 +109,7 @@ function sheet(h,party){
 }
 function quit(){on=false;stop();if(G){clearInterval(G.cd);clearTimeout(G.tm)}cancelAnimationFrame(raf);ro&&ro.disconnect();el&&el.remove();el=null;G=null;document.documentElement.classList.remove('playing');onEnd(null)}
 
-const burst=n=>{if(RM)return;for(let i=0;i<n;i++)G.parts.push({x:xAt(G.px,0),y:py()-70,vx:(Math.random()-.5)*520,vy:-Math.random()*520-120,r:Math.random()*6,s:5+Math.random()*7,c:['#ffe11a','#fff','#ff8ba0','#b3203f'][i%4],t:1})};
+const burst=n=>{if(RM)return;for(let i=0;i<n;i++)G.parts.push({x:xAt(G.px,0),y:py()-70,vx:(Math.random()-.5)*520,vy:-Math.random()*520-120,r:Math.random()*6,s:5+Math.random()*7,c:['#8fe6bd','#fff','#ff8ba0','#ffd0d9'][i%4],t:1})};
 
 let raf=0,last=0;
 function loop(now){
@@ -130,7 +130,7 @@ function draw(){
   if(!W||!G)return;const [name,,sky,floor]=LV[G.lv],Y=hy(),P=py(),h=half(),m=W/2;
   cx.save();if(G.shake>0&&!RM)cx.translate(Math.sin(G.t*70)*9*G.shake,0);
   cx.fillStyle=floor;cx.fillRect(-20,0,W+40,H);
-  const g=cx.createLinearGradient(0,0,0,Y);g.addColorStop(0,floor);g.addColorStop(1,sky);cx.fillStyle=g;cx.fillRect(-20,0,W+40,Y);
+  cx.fillStyle=sky;cx.fillRect(-20,0,W+40,Y);
   /* 영사기 불빛 */
   cx.fillStyle='#ffffff0d';for(const s of[-1,1]){const a=Math.sin(G.t*.5+s)*W*.1;cx.beginPath();cx.moveTo(m,Y);cx.lineTo(m+s*W*.2+a,0);cx.lineTo(m+s*W*.62+a,0);cx.closePath();cx.fill()}
   /* 무대 스크린에 지금 빠르기 */
@@ -148,7 +148,7 @@ function draw(){
   /* 컷 선과 레인 */
   for(let i=0;i<12;i++){const d=i*1.5-(G.d0%1.5);if(d<-F*.6)continue;cx.fillStyle='#ffffff14';quad(m,yAt(d+.05),h*sc(d+.05),m,yAt(d),h*sc(d))}
   cx.strokeStyle='#ffffff2e';cx.lineWidth=2;for(const s of[-1,1]){cx.beginPath();cx.moveTo(m+s*h*.333*s0,Y+(P-Y)*s0);cx.lineTo(m+s*h*.333*s2,y2);cx.stroke()}
-  if(G.state!=='over'){const a=.1+.05*Math.sin(G.t*5);cx.fillStyle=`rgba(255,225,26,${a})`;const x0=m+(G.px-1)*h*.667*s0,x2=m+(G.px-1)*h*.667*s2;quad(x0,Y+(P-Y)*s0,h*.333*s0,x2,y2,h*.333*s2)}
+  if(G.state!=='over'){const a=.1+.05*Math.sin(G.t*5);cx.fillStyle=`rgba(255,255,255,${a})`;const x0=m+(G.px-1)*h*.667*s0,x2=m+(G.px-1)*h*.667*s2;quad(x0,Y+(P-Y)*s0,h*.333*s0,x2,y2,h*.333*s2)}
   /* 게이트와 음표는 먼 것부터 */
   const th=[];if(G.gate&&G.gate.d>-F*.75)th.push({d:G.gate.d,f:gate});G.notes.forEach(n=>th.push({d:n.d,f:()=>eighth(n)}));
   th.sort((a,b)=>b.d-a.d);th.filter(t=>t.d>0).forEach(t=>t.f());hero();th.filter(t=>t.d<=0).forEach(t=>t.f());
@@ -161,7 +161,7 @@ function gate(){
   for(let i=0;i<3;i++){
     const x=xAt(i,g.d),hit=g.done&&g.ch[i]===g.q.a,bad=g.done&&!hit&&i===G.lane,top=y-lift-t;
     cx.fillStyle='#0f0c0e';cx.fillRect(x-w/2,top,w*.05,t+lift);cx.fillRect(x+w/2-w*.05,top,w*.05,t+lift);
-    cx.fillStyle=hit?'#ffe11a':bad?'#b3203f':'#fff';cx.beginPath();cx.roundRect(x-w/2,top,w,t,w*.07);cx.fill();
+    cx.fillStyle=hit?'#8fe6bd':bad?'#b3203f':'#fff';cx.beginPath();cx.roundRect(x-w/2,top,w,t,w*.07);cx.fill();
     cx.lineWidth=Math.max(1,w*.035);cx.strokeStyle='#0f0c0e';cx.stroke();
     let f=w*.2,L=wrap(g.ch[i],w*.86,f);while((L.length*f*1.2>t*.88||L.some(k=>cx.measureText(k).width>w*.9))&&f>4){f*=.9;L=wrap(g.ch[i],w*.86,f)}
     cx.fillStyle=bad?'#fff':'#1e1719';cx.textAlign='center';cx.textBaseline='middle';L.forEach((k,j)=>cx.fillText(k,x,top+t/2+(j-(L.length-1)/2)*f*1.2));
@@ -170,7 +170,7 @@ function gate(){
 }
 function eighth(n){
   const s=sc(n.d),r=half()*.075*s,x=xAt(n.l,n.d),y=yAt(n.d)-half()*.16*s-Math.sin(G.t*5+n.d)*4*s;
-  cx.fillStyle='#ffe11a';cx.strokeStyle='#ffe11a';cx.lineWidth=r*.34;cx.beginPath();cx.ellipse(x,y,r,r*.74,-.4,0,7);cx.fill();
+  cx.fillStyle='#ff8ba0';cx.strokeStyle='#ff8ba0';cx.lineWidth=r*.34;cx.beginPath();cx.ellipse(x,y,r,r*.74,-.4,0,7);cx.fill();
   cx.beginPath();cx.moveTo(x+r*.85,y-r*.2);cx.lineTo(x+r*.85,y-r*2.7);cx.quadraticCurveTo(x+r*1.2,y-r*1.9,x+r*1.9,y-r*1.6);cx.stroke();
 }
 function hero(){
